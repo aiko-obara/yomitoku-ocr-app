@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yomitoku OCR - Cosmic Edition</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <!-- Top gradient overlay -->
+    <div class="top-gradient"></div>
+
+    <div class="container">
+        <!-- ヘッダー -->
+        <header class="header">
+            <h1>📄 Yomitoku OCR</h1>
+            <p class="subtitle">日本語文書を高精度でOCR処理</p>
+        </header>
+
+        <!-- メインコンテンツ -->
+        <main class="main-content">
+            <!-- アップロードセクション -->
+            <section class="upload-section">
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-icon">📤</div>
+                    <h2>画像をアップロード</h2>
+                    <p>ここにファイルをドラッグ＆ドロップ<br>または</p>
+                    <label for="fileInput" class="file-input-label">
+                        ファイルを選択
+                        <input type="file" id="fileInput" accept=".jpg,.jpeg,.png,.pdf" style="display: none;">
+                    </label>
+                    <p class="file-info">対応形式: JPG, PNG, PDF（最大10MB）</p>
+                </div>
+
+                <!-- プレビューエリア -->
+                <div class="preview-area" id="previewArea" style="display: none;">
+                    <h3>アップロード画像</h3>
+                    <img id="previewImage" alt="プレビュー">
+                    <div class="preview-info">
+                        <p id="fileName"></p>
+                        <p id="fileSize"></p>
+                    </div>
+                    <button class="btn btn-secondary" id="clearBtn">クリア</button>
+                </div>
+            </section>
+
+            <!-- オプション設定 -->
+            <section class="options-section" id="optionsSection" style="display: none;">
+                <h3>⚙️ OCRオプション</h3>
+                <div class="options-grid">
+                    <label class="option-item">
+                        <input type="checkbox" id="useLite">
+                        <span>軽量モデル使用（高速処理）</span>
+                    </label>
+                    <label class="option-item">
+                        <input type="checkbox" id="visualize">
+                        <span>レイアウト可視化</span>
+                    </label>
+                    <label class="option-item">
+                        <input type="checkbox" id="extractFigures">
+                        <span>図表を抽出</span>
+                    </label>
+                </div>
+
+                <div class="format-selector">
+                    <label for="outputFormat">出力形式:</label>
+                    <select id="outputFormat">
+                        <option value="markdown">Markdown</option>
+                        <option value="text">テキスト</option>
+                        <option value="html">HTML</option>
+                        <option value="json">JSON</option>
+                    </select>
+                </div>
+
+                <button class="btn btn-primary" id="processBtn">
+                    <span id="processBtnText">🚀 OCR処理を開始</span>
+                </button>
+            </section>
+
+            <!-- ローディング -->
+            <div class="loading" id="loading" style="display: none;">
+                <div class="spinner"></div>
+                <p>OCR処理中...</p>
+                <p class="loading-subtitle">これには数秒かかる場合があります</p>
+            </div>
+
+            <!-- 結果表示エリア -->
+            <section class="results-section" id="resultsSection" style="display: none;">
+                <h3>📊 OCR結果</h3>
+
+                <!-- タブ -->
+                <div class="tabs">
+                    <button class="tab-btn active" data-tab="overlay">画像+テキスト</button>
+                    <button class="tab-btn" data-tab="markdown">Markdown</button>
+                    <button class="tab-btn" data-tab="text">テキスト</button>
+                    <button class="tab-btn" data-tab="html">HTML</button>
+                    <button class="tab-btn" data-tab="json">JSON</button>
+                    <button class="tab-btn" data-tab="visualization">可視化</button>
+                </div>
+
+                <!-- タブコンテンツ -->
+                <div class="tab-content">
+                    <!-- 画像+テキストオーバーレイタブ -->
+                    <div class="tab-pane active" id="overlay-tab">
+                        <div class="result-header">
+                            <h4>画像+テキストオーバーレイ</h4>
+                            <div class="overlay-controls">
+                                <label class="overlay-control-item">
+                                    <input type="checkbox" id="showOriginalImage" checked>
+                                    <span>元画像を表示</span>
+                                </label>
+                                <label class="overlay-control-item">
+                                    <input type="range" id="textOpacity" min="0" max="100" value="100">
+                                    <span>テキスト透明度</span>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="overlay-container" id="overlayContainer">
+                            <canvas id="overlayCanvas"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="tab-pane" id="markdown-tab">
+                        <div class="result-header">
+                            <h4>Markdown形式</h4>
+                            <button class="btn btn-small" onclick="downloadResult('markdown')">💾 ダウンロード</button>
+                        </div>
+                        <pre id="markdownResult" class="result-box"></pre>
+                    </div>
+
+                    <div class="tab-pane" id="text-tab">
+                        <div class="result-header">
+                            <h4>テキスト形式</h4>
+                            <button class="btn btn-small" onclick="downloadResult('text')">💾 ダウンロード</button>
+                        </div>
+                        <pre id="textResult" class="result-box"></pre>
+                    </div>
+
+                    <div class="tab-pane" id="html-tab">
+                        <div class="result-header">
+                            <h4>HTML形式</h4>
+                            <button class="btn btn-small" onclick="downloadResult('html')">💾 ダウンロード</button>
+                        </div>
+                        <div id="htmlResult" class="result-box html-result"></div>
+                    </div>
+
+                    <div class="tab-pane" id="json-tab">
+                        <div class="result-header">
+                            <h4>JSON形式</h4>
+                            <button class="btn btn-small" onclick="downloadResult('json')">💾 ダウンロード</button>
+                        </div>
+                        <pre id="jsonResult" class="result-box"></pre>
+                    </div>
+
+                    <div class="tab-pane" id="visualization-tab">
+                        <div class="result-header">
+                            <h4>レイアウト可視化</h4>
+                            <button class="btn btn-small" onclick="downloadVisualization()">💾 ダウンロード</button>
+                        </div>
+                        <div id="visualizationResult" class="result-box">
+                            <img id="visImage" alt="レイアウト可視化" style="max-width: 100%;">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 図表セクション -->
+                <div id="figuresSection" style="display: none;">
+                    <h4>🖼️ 抽出された図表</h4>
+                    <div class="figures-grid" id="figuresGrid"></div>
+                </div>
+
+                <!-- アクション -->
+                <div class="result-actions">
+                    <button class="btn btn-secondary" id="newProcessBtn">🔄 新しい画像を処理</button>
+                </div>
+            </section>
+        </main>
+
+        <!-- フッター -->
+        <footer class="footer">
+            <p>Powered by <a href="https://github.com/kotaro-kinoshita/yomitoku" target="_blank">Yomitoku</a></p>
+            <p class="license-note">非商用ライセンス (CC BY-NC-SA 4.0)</p>
+        </footer>
+    </div>
+
+    <script src="/static/frame.js"></script>
+    <script src="/static/script.js"></script>
+</body>
+</html>
